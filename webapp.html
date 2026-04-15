@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Boating Game</title>
+
+<style>
+    body {
+        text-align: center;
+        background: linear-gradient(#caf0f8, #90e0ef);
+        font-family: Arial, sans-serif;
+        margin: 0;
+    }
+
+    h1 {
+        color: #023e8a;
+        margin-top: 20px;
+    }
+
+    canvas {
+        background-color: #ade8f4;
+        border: 4px solid #0077b6;
+        margin-top: 20px;
+    }
+
+    button {
+        padding: 10px 20px;
+        font-size: 16px;
+        background-color: #0077b6;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        margin-top: 15px;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background-color: #023e8a;
+    }
+
+    a {
+        display: block;
+        margin-top: 15px;
+        color: #03045e;
+        text-decoration: none;
+        font-weight: bold;
+    }
+</style>
+</head>
+
+<body>
+
+<h1>🚤 Boating Challenge</h1>
+<p>Use arrow keys to avoid obstacles and survive!</p>
+
+<canvas id="gameCanvas" width="400" height="500"></canvas>
+
+<br>
+<button onclick="startGame()">Start Game</button>
+
+<a href="FromScratch.html">← Back to Scratch Page</a>
+
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+let boat, obstacles, score, gameInterval;
+
+// Initialize game
+function initGame() {
+    boat = {
+        x: 180,
+        y: 420,
+        width: 40,
+        height: 60,
+        speed: 6
+    };
+
+    obstacles = [];
+    score = 0;
+}
+
+// Draw boat
+function drawBoat() {
+    ctx.fillStyle = "#03045e";
+    ctx.fillRect(boat.x, boat.y, boat.width, boat.height);
+}
+
+// Draw obstacles
+function drawObstacles() {
+    ctx.fillStyle = "#d00000";
+    obstacles.forEach(o => {
+        ctx.fillRect(o.x, o.y, o.width, o.height);
+    });
+}
+
+// Update obstacles
+function updateObstacles() {
+    obstacles.forEach(o => o.y += 4);
+
+    obstacles = obstacles.filter(o => o.y < canvas.height);
+
+    if (Math.random() < 0.04) {
+        obstacles.push({
+            x: Math.random() * (canvas.width - 40),
+            y: 0,
+            width: 40,
+            height: 40
+        });
+    }
+}
+
+// Collision detection
+function checkCollision() {
+    for (let o of obstacles) {
+        if (
+            boat.x < o.x + o.width &&
+            boat.x + boat.width > o.x &&
+            boat.y < o.y + o.height &&
+            boat.y + boat.height > o.y
+        ) {
+            clearInterval(gameInterval);
+            alert("Game Over! Your score: " + score);
+        }
+    }
+}
+
+// Draw score
+function drawScore() {
+    ctx.fillStyle = "#000";
+    ctx.font = "18px Arial";
+    ctx.fillText("Score: " + score, 10, 25);
+}
+
+// Game loop
+function gameLoop() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    drawBoat();
+    drawObstacles();
+    updateObstacles();
+    checkCollision();
+
+    score++;
+    drawScore();
+}
+
+// Start game
+function startGame() {
+    initGame();
+    clearInterval(gameInterval);
+    gameInterval = setInterval(gameLoop, 20);
+}
+
+// Controls
+document.addEventListener("keydown", function(e) {
+    if (e.key === "ArrowLeft" && boat.x > 0) {
+        boat.x -= boat.speed;
+    }
+    if (e.key === "ArrowRight" && boat.x < canvas.width - boat.width) {
+        boat.x += boat.speed;
+    }
+});
+</script>
+
+</body>
+</html>
